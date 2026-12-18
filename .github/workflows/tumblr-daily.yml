@@ -1,0 +1,40 @@
+name: Post new Probe stories to Tumblr
+
+on:
+  schedule:
+    # once a day at 8:30 pm India time (15:00 UTC)
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "normal, dry-run (show only) or seed (mark current stories as already posted)"
+        default: normal
+
+permissions:
+  contents: write
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install feedparser requests-oauthlib
+      - name: Post to Tumblr
+        env:
+          TUMBLR_CONSUMER_KEY: ${{ secrets.TUMBLR_CONSUMER_KEY }}
+          TUMBLR_CONSUMER_SECRET: ${{ secrets.TUMBLR_CONSUMER_SECRET }}
+          TUMBLR_OAUTH_TOKEN: ${{ secrets.TUMBLR_OAUTH_TOKEN }}
+          TUMBLR_OAUTH_SECRET: ${{ secrets.TUMBLR_OAUTH_SECRET }}
+          DRY_RUN: ${{ github.event.inputs.mode == 'dry-run' && '1' || '' }}
+          SEED: ${{ github.event.inputs.mode == 'seed' && '1' || '' }}
+        run: python tumblr_autopost.py
+      - name: Remember what was posted
+        run: |
+          git config user.name "probe-bot"
+          git config user.email "probe-bot@users.noreply.github.com"
+          git add posted.json || true
+          git diff --cached --quiet || git commit -m "Update posted list"
+          git push
