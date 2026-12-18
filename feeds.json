@@ -1,0 +1,16 @@
+{
+  "blog": "theprobeindia",
+  "max_posts_per_run": 10,
+  "brand_tags": ["the probe", "india", "indian news", "investigative journalism"],
+  "feeds": [
+    {
+      "url": "https://theprobe.in/rss",
+      "tags": []
+    }
+  ],
+  "_example_category_feeds": [
+    { "url": "https://theprobe.in/medical-negligence/feed", "tags": ["medical negligence", "patient rights", "healthcare"] },
+    { "url": "https://theprobe.in/elections/feed", "tags": ["elections", "voter rights", "indian politics"] },
+    { "url": "https://theprobe.in/human-rights/feed", "tags": ["human rights", "social justice"] }
+  ]
+}
